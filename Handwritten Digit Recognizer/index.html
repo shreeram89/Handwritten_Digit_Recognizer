@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digit Recognizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Digit Recognizer</h1>
+    </header>
+
+    <section class="notice hidden" id="missingModelNotice">
+      <div class="notice-text">
+        <strong>model.onnx not found.</strong>
+        Place <code>model.onnx</code> next to <code>index.html</code> or select a local file below.
+      </div>
+      <label class="btn btn-secondary btn-file">
+        Load .onnx file
+        <input type="file" id="modelFileInput" accept=".onnx" />
+      </label>
+    </section>
+
+    <main class="grid">
+      <!-- Left: Drawing Canvas -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Draw Here</h2>
+          <label class="toggle" title="Predict automatically as you draw">
+            <input type="checkbox" id="liveToggle" checked />
+            <span>Live predict</span>
+          </label>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="drawCanvas" width="280" height="280" aria-label="Digit drawing canvas"></canvas>
+          <div class="canvas-hint" id="canvasHint">Draw a digit 0–9</div>
+        </div>
+
+        <div class="brush-row">
+          <label for="brushSize">Brush</label>
+          <input type="range" id="brushSize" min="10" max="32" value="20" />
+          <span id="brushSizeVal">20px</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="predictBtn" disabled>Predict</button>
+          <button class="btn btn-secondary" id="undoBtn" disabled>Undo</button>
+          <button class="btn btn-secondary" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="preview-row">
+          <div class="preview-box">
+            <canvas id="previewCanvas" width="28" height="28" aria-label="28x28 processed preview"></canvas>
+          </div>
+          <div class="preview-info">
+            <div class="preview-title">Model Input (28×28)</div>
+            <p class="preview-desc">
+              Auto-cropped, aspect-scaled to 20×20, and centered by center-of-mass before normalization.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Prediction & Probabilities -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Prediction</h2>
+          <span class="inference-time" id="inferenceTime">—</span>
+        </div>
+
+        <div class="prediction-hero">
+          <div class="predicted-digit" id="predictedDigit">?</div>
+          <div class="predicted-meta">
+            <div class="confidence-label">Confidence</div>
+            <div class="confidence-value" id="confidenceValue">—</div>
+          </div>
+        </div>
+
+        <div class="bars" id="probBars"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Powered by <strong>MNISTCNN</strong> (PyTorch → ONNX) &amp; <strong>ONNX Runtime Web</strong>.</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
